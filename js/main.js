@@ -95,7 +95,7 @@ const popupContent = (p) => {
 let popup = null;
 const showPopup = (f) => {
   if (popup) popup.remove();
-  popup = new maplibregl.Popup({ offset: 14, maxWidth: '300px' })
+  popup = new maplibregl.Popup({ offset: 14, maxWidth: '400px' })
     .setLngLat(f.geometry.coordinates)
     .setDOMContent(popupContent(f.properties))
     .addTo(map);
