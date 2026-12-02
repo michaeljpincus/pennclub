@@ -10,6 +10,8 @@ html, body {
   padding: 0;
   overflow: hidden;
   height: 100%;
+  overscroll-behavior: none;          /* no pull-to-refresh / bounce on mobile */
+  -webkit-text-size-adjust: 100%;     /* stop iOS auto-enlarging text on rotate */
 }
 
 #map {
@@ -21,7 +23,7 @@ html, body {
 .timeline {
   position: absolute;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: min(560px, calc(100% - 32px));
   box-sizing: border-box;
@@ -60,7 +62,10 @@ html, body {
   cursor: pointer;
 }
 .nav-btn svg { display: block; }
-.nav-btn:hover:not(:disabled) { background: var(--dp-red); color: var(--dp-white); }
+@media (hover: hover) {
+  .nav-btn:hover:not(:disabled) { background: var(--dp-red); color: var(--dp-white); }
+}
+.nav-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .nav-btn:focus-visible { outline: 2px solid var(--dp-red); outline-offset: 2px; }
 .nav-btn:disabled { opacity: 0.35; cursor: default; }
 
@@ -75,6 +80,7 @@ html, body {
 
 #slider {
   width: 100%;
+  touch-action: pan-x;
   accent-color: var(--dp-red);
   cursor: pointer;
 }
@@ -149,3 +155,47 @@ html, body {
 .popup-address { font-size: 0.8rem; color: #777; margin-bottom: 2px; }
 .popup-title { font-weight: bold; font-size: 1rem; margin-bottom: 4px; }
 .popup-desc { font-size: 0.9rem; line-height: 1.4; color: #333; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  /* Timeline becomes a bottom sheet that sits flush with the screen edge */
+  .timeline {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    padding: 12px max(16px, env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right));
+    border-radius: 12px 12px 0 0;
+  }
+
+  .date-row { gap: 12px; margin-bottom: 8px; }
+
+  /* Bigger tap targets (~44px is the recommended minimum) */
+  .nav-btn { width: 44px; height: 44px; }
+
+  .year { font-size: 1.75rem; }
+
+  #slider { height: 32px; margin: 0; }
+
+  /* Keep the no-location note above the bottom sheet */
+  .center-note {
+    top: 38%;
+    width: calc(100% - 32px);
+    padding: 14px 16px;
+  }
+
+  /* Pinch-to-zoom replaces the +/- buttons on phones */
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; }
+
+  .maplibregl-popup-content { padding: 10px 14px; }
+  .maplibregl-popup-close-button { width: 32px; height: 32px; font-size: 20px; }
+  .popup-desc { font-size: 0.85rem; max-height: 30vh; overflow-y: auto; }
+}
+
+/* Short landscape phones: tighten the sheet so the map stays visible */
+@media (max-height: 480px) and (orientation: landscape) {
+  .timeline { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .year { font-size: 1.5rem; }
+  .range-labels { display: none; }
+}

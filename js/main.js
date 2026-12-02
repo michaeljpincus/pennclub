@@ -95,7 +95,7 @@ const popupContent = (p) => {
 let popup = null;
 const showPopup = (f) => {
   if (popup) popup.remove();
-  popup = new maplibregl.Popup({ offset: 14, maxWidth: '400px' })
+  popup = new maplibregl.Popup({ offset: 14, maxWidth: 'min(400px, calc(100vw - 32px))' })
     .setLngLat(f.geometry.coordinates)
     .setDOMContent(popupContent(f.properties))
     .addTo(map);
@@ -119,6 +119,17 @@ document.getElementById('min-label').textContent = dateLabel(events[0].propertie
 document.getElementById('max-label').textContent = dateLabel(events[events.length - 1].properties);
 
 const prevBtn = document.getElementById('prev');
+
+// Keep the dot + popup in the part of the map that the timeline panel doesn't
+// cover (matters most on phones, where the panel takes up more of the screen).
+const timelineEl = document.getElementById('timeline');
+const fitPadding = () => {
+  const covered = window.innerHeight - timelineEl.getBoundingClientRect().top;
+  map.setPadding({ top: 0, left: 0, right: 0, bottom: Math.max(0, covered) });
+};
+fitPadding();
+new ResizeObserver(fitPadding).observe(timelineEl);
+window.addEventListener('resize', fitPadding);
 const nextBtn = document.getElementById('next');
 
 function update(i) {
